@@ -9,6 +9,12 @@ export const pool = new Pool({
   max: env.DB_POOL_MAX,
   idleTimeoutMillis: 30_000,
   connectionTimeoutMillis: 5_000,
+  ssl:
+    env.NODE_ENV === 'production' &&
+    !env.DATABASE_URL.includes('localhost') &&
+    !env.DATABASE_URL.includes('127.0.0.1')
+      ? { rejectUnauthorized: false }
+      : undefined,
 });
 
 pool.on('error', (err) => {
