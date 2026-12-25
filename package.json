@@ -1,0 +1,25 @@
+{
+  "name": "mobile-commerce-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Production-grade Mobile E-commerce & Repair Management Platform monorepo",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:api": "npm --workspace=apps/api run dev",
+    "dev:storefront": "npm --workspace=apps/storefront run dev",
+    "dev:admin": "npm --workspace=apps/admin run dev",
+    "build": "npm --workspace=packages/shared run build && npm --workspace=apps/api run build && npm --workspace=apps/storefront run build && npm --workspace=apps/admin run build",
+    "typecheck": "npm --workspace=packages/shared run typecheck && npm --workspace=apps/api run typecheck && npm --workspace=apps/storefront run typecheck && npm --workspace=apps/admin run typecheck",
+    "test:unit": "npm --workspace=apps/api run test:unit",
+    "test:api": "npm --workspace=apps/api run test:api",
+    "migrate:up": "npm --workspace=apps/api run migrate:up",
+    "migrate:down": "npm --workspace=apps/api run migrate:down",
+    "seed": "npm --workspace=apps/api run seed"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
