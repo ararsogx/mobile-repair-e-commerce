@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Navigate, Link } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Package, Wrench, MapPin, User, Bell, Trash2 } from 'lucide-react';
+import { Package, Wrench, MapPin, User, Bell, Trash2, Printer } from 'lucide-react';
 import { apiRequest } from '@/services/api';
 import { useAuth } from '@/hooks/useAuth';
 import { formatCurrency } from '@/lib/utils';
@@ -30,6 +30,33 @@ export function CustomerDashboardPage() {
   const [lastName, setLastName] = useState(user?.lastName || '');
   const [profilePhone, setProfilePhone] = useState(user?.phone || '');
   const [profileMsg, setProfileMsg] = useState('');
+  const [selectedOrderNumber, setSelectedOrderNumber] = useState<string | null>(null);
+
+  const { data: orderDetail } = useQuery({
+    queryKey: ['customer', 'order-detail', selectedOrderNumber],
+    queryFn: async () =>
+      (
+        await apiRequest<{
+          order_number: string;
+          status: string;
+          subtotal: string;
+          shipping_fee: string;
+          total_amount: string;
+          created_at: string;
+          items: Array<{
+            id: string;
+            product_name: string;
+            sku: string;
+            variant_label: string;
+            quantity: number;
+            line_total: string;
+            warranty_months: number;
+          }>;
+          shipments: Array<{ carrier: string | null; tracking_number: string | null; status: string }>;
+        }>(`/orders/my/${selectedOrderNumber}`)
+      ).data,
+    enabled: Boolean(user && selectedOrderNumber),
+  });
 
   const { data: overview } = useQuery({
     queryKey: ['customer', 'overview'],
@@ -151,7 +178,13 @@ export function CustomerDashboardPage() {
                     {overview.recentOrders.map((o) => (
                       <div key={o.id} className="py-3 flex items-center justify-between gap-2 text-sm">
                         <div className="min-w-0">
-                          <p className="font-medium font-mono text-xs sm:text-sm truncate">{o.order_number}</p>
+                          <button
+                            type="button"
+                            onClick={() => setSelectedOrderNumber(o.order_number)}
+                            className="font-medium font-mono text-xs sm:text-sm text-primary hover:underline truncate block"
+                          >
+                            {o.order_number}
+                          </button>
                           <p className="text-xs text-muted-foreground">{new Date(o.created_at).toLocaleDateString()}</p>
                         </div>
                         <div className="text-right space-y-1 shrink-0">
@@ -280,6 +313,58 @@ export function CustomerDashboardPage() {
             </form>
           </CardContent>
         </Card>
+      )}
+
+      {selectedOrderNumber && orderDetail && (
+        <div
+          className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4"
+          onClick={() => setSelectedOrderNumber(null)}
+        >
+          <div
+            className="bg-card rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b pb-3">
+              <div>
+                <h3 className="font-bold text-base">Order Receipt · {orderDetail.order_number}</h3>
+                <p className="text-xs text-muted-foreground">
+                  {new Date(orderDetail.created_at).toLocaleString()} · Status: {orderDetail.status}
+                </p>
+              </div>
+              <Button size="sm" variant="outline" onClick={() => setSelectedOrderNumber(null)}>
+                Close
+              </Button>
+            </div>
+
+            <div className="divide-y text-sm">
+              {orderDetail.items.map((item) => (
+                <div key={item.id} className="py-2.5 flex justify-between gap-2">
+                  <div>
+                    <p className="font-medium">{item.quantity}× {item.product_name}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {item.variant_label} · SKU: {item.sku} · {item.warranty_months}-mo warranty
+                    </p>
+                  </div>
+                  <span className="font-semibold tabular-nums">{formatCurrency(item.line_total)}</span>
+                </div>
+              ))}
+            </div>
+
+            {orderDetail.shipments[0]?.tracking_number && (
+              <div className="rounded-lg bg-muted/50 p-3 text-xs">
+                <strong>Tracking:</strong> {orderDetail.shipments[0].carrier || 'Courier'} —{' '}
+                <span className="font-mono">{orderDetail.shipments[0].tracking_number}</span>
+              </div>
+            )}
+
+            <div className="border-t pt-3 flex items-center justify-between">
+              <span className="font-bold">Total: {formatCurrency(orderDetail.total_amount)}</span>
+              <Button size="sm" variant="outline" onClick={() => window.print()}>
+                <Printer className="h-4 w-4" /> Print Receipt
+              </Button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

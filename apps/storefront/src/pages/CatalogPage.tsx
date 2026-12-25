@@ -15,6 +15,9 @@ export function CatalogPage() {
   const category = searchParams.get('category') || '';
   const brand = searchParams.get('brand') || '';
   const condition = searchParams.get('condition') || '';
+  const storage = searchParams.get('storage') || '';
+  const minPrice = searchParams.get('minPrice') || '';
+  const maxPrice = searchParams.get('maxPrice') || '';
   const sort = searchParams.get('sort') || 'newest';
   const inStock = searchParams.get('inStock') || '';
   const page = Number(searchParams.get('page') || '1');
@@ -151,6 +154,38 @@ export function CatalogPage() {
               <option value="new">New</option>
               <option value="refurbished">Certified Refurbished</option>
             </select>
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="text-xs font-medium text-muted-foreground">Storage</label>
+            <select
+              value={storage}
+              onChange={(e) => updateFilter('storage', e.target.value)}
+              className="w-full h-10 rounded-lg border border-input bg-card px-3 text-sm"
+            >
+              <option value="">Any Storage</option>
+              <option value="128GB">128GB</option>
+              <option value="256GB">256GB</option>
+              <option value="512GB">512GB</option>
+            </select>
+          </div>
+
+          <div className="space-y-1.5">
+            <label className="text-xs font-medium text-muted-foreground">Price Range (ETB)</label>
+            <div className="grid grid-cols-2 gap-2">
+              <Input
+                type="number"
+                placeholder="Min"
+                value={minPrice}
+                onChange={(e) => updateFilter('minPrice', e.target.value)}
+              />
+              <Input
+                type="number"
+                placeholder="Max"
+                value={maxPrice}
+                onChange={(e) => updateFilter('maxPrice', e.target.value)}
+              />
+            </div>
           </div>
 
           <label className="flex items-center gap-2 text-sm cursor-pointer pt-1">
