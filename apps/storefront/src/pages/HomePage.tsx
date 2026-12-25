@@ -17,7 +17,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { apiRequest } from '@/services/api';
-import { BRANDING_DEFAULTS } from '@/config/branding';
+import { useBranding } from '@/hooks/useBranding';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
@@ -51,6 +51,7 @@ const QUICK_CATEGORIES = [
 ];
 
 export function HomePage() {
+  const branding = useBranding();
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [newsletterStatus, setNewsletterStatus] = useState<'idle' | 'saved' | 'error'>('idle');
   const [openFaq, setOpenFaq] = useState<number | null>(0);
@@ -101,19 +102,27 @@ export function HomePage() {
 
         <div className="relative max-w-3xl mx-auto text-center space-y-6">
           {/* Brand Emblem */}
-          <div className="mx-auto h-24 w-24 sm:h-28 sm:w-28 rounded-3xl bg-gradient-to-br from-blue-600 to-blue-800 text-white shadow-xl shadow-blue-600/25 flex items-center justify-center">
-            <Smartphone className="h-12 w-12 sm:h-14 sm:w-14" />
-          </div>
+          {branding.logoUrl ? (
+            <img
+              src={branding.logoUrl}
+              alt={branding.companyName}
+              className="mx-auto h-24 w-24 sm:h-28 sm:w-28 rounded-3xl object-cover shadow-xl shadow-blue-600/20 border border-blue-100"
+            />
+          ) : (
+            <div className="mx-auto h-24 w-24 sm:h-28 sm:w-28 rounded-3xl bg-gradient-to-br from-blue-600 to-blue-800 text-white shadow-xl shadow-blue-600/25 flex items-center justify-center">
+              <Smartphone className="h-12 w-12 sm:h-14 sm:w-14" />
+            </div>
+          )}
 
           {/* Pill Badge */}
           <div className="inline-flex items-center gap-2 rounded-full bg-blue-50/90 border border-blue-200 px-4 py-1.5 text-xs sm:text-sm font-medium text-blue-800 shadow-sm">
             <Sparkles className="h-4 w-4 text-blue-600" />
-            <span>{BRANDING_DEFAULTS.tagline}</span>
+            <span>{branding.tagline}</span>
           </div>
 
           {/* Spaced Brand Eyebrow */}
           <p className="text-xs sm:text-sm font-semibold tracking-[0.28em] uppercase text-blue-600">
-            {BRANDING_DEFAULTS.companyName}
+            {branding.companyName}
           </p>
 
           {/* Centered Hero Headline */}

@@ -15,11 +15,11 @@ import {
   Home,
   LayoutGrid,
 } from 'lucide-react';
-import { BRANDING_DEFAULTS } from '@/config/branding';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useAuth } from '@/hooks/useAuth';
 import { useCart } from '@/hooks/useCart';
+import { useBranding } from '@/hooks/useBranding';
 
 const NAV_LINKS = [
   { label: 'Shop All', to: '/catalog' },
@@ -37,6 +37,7 @@ export function StorefrontLayout() {
   const location = useLocation();
   const { user } = useAuth();
   const { itemCount } = useCart();
+  const branding = useBranding();
 
   function isNavActive(to: string) {
     const current = `${location.pathname}${location.search}`;
@@ -60,11 +61,19 @@ export function StorefrontLayout() {
           <div className="rounded-full border border-blue-100 bg-white/95 backdrop-blur-md shadow-lg shadow-blue-950/5 px-3 sm:px-5 h-14 sm:h-16 flex items-center justify-between gap-3">
             {/* Brand Logo + Name */}
             <Link to="/" className="flex items-center gap-2.5 shrink-0 group">
-              <span className="h-9 w-9 sm:h-10 sm:w-10 rounded-full bg-blue-600 text-white flex items-center justify-center shadow-sm group-hover:bg-blue-700 transition-colors">
-                <Smartphone className="h-4 w-4 sm:h-5 sm:w-5" />
-              </span>
+              {branding.logoUrl ? (
+                <img
+                  src={branding.logoUrl}
+                  alt={branding.companyName}
+                  className="h-9 w-9 sm:h-10 sm:w-10 rounded-full object-cover border border-blue-100"
+                />
+              ) : (
+                <span className="h-9 w-9 sm:h-10 sm:w-10 rounded-full bg-blue-600 text-white flex items-center justify-center shadow-sm group-hover:bg-blue-700 transition-colors">
+                  <Smartphone className="h-4 w-4 sm:h-5 sm:w-5" />
+                </span>
+              )}
               <span className="font-bold text-sm sm:text-base tracking-tight text-slate-900 truncate max-w-[140px] sm:max-w-none">
-                {BRANDING_DEFAULTS.companyName}
+                {branding.companyName}
               </span>
             </Link>
 
@@ -183,17 +192,17 @@ export function StorefrontLayout() {
               <span className="h-8 w-8 rounded-full bg-blue-600 flex items-center justify-center">
                 <Smartphone className="h-4 w-4 text-white" />
               </span>
-              <span>{BRANDING_DEFAULTS.companyName}</span>
+              <span>{branding.companyName}</span>
             </div>
-            <p className="text-sm text-blue-200/80 leading-relaxed">{BRANDING_DEFAULTS.tagline}</p>
+            <p className="text-sm text-blue-200/80 leading-relaxed">{branding.tagline}</p>
             <div className="space-y-2 text-xs text-blue-200/70 pt-1">
               <p className="flex items-start gap-2">
                 <MapPin className="h-3.5 w-3.5 text-blue-400 shrink-0 mt-0.5" />
-                <span>{BRANDING_DEFAULTS.address}</span>
+                <span>{branding.address}</span>
               </p>
               <p className="flex items-center gap-2">
                 <Clock className="h-3.5 w-3.5 text-blue-400 shrink-0" />
-                <span>{BRANDING_DEFAULTS.hours}</span>
+                <span>{branding.hours}</span>
               </p>
             </div>
           </div>
@@ -223,11 +232,11 @@ export function StorefrontLayout() {
             <ul className="space-y-2.5 text-sm text-blue-200/80">
               <li className="flex items-center gap-2">
                 <Mail className="h-3.5 w-3.5 text-blue-400" />
-                <span>{BRANDING_DEFAULTS.supportEmail}</span>
+                <span>{branding.supportEmail}</span>
               </li>
               <li className="flex items-center gap-2">
                 <Phone className="h-3.5 w-3.5 text-blue-400" />
-                <span>{BRANDING_DEFAULTS.supportPhone}</span>
+                <span>{branding.supportPhone}</span>
               </li>
               <li className="pt-2">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-900/70 border border-blue-800 px-3 py-1 text-xs text-blue-100">
@@ -238,7 +247,7 @@ export function StorefrontLayout() {
           </div>
         </div>
         <div className="border-t border-blue-900 py-5 pb-24 md:pb-5 px-4 text-center text-xs text-blue-300/70">
-          © {new Date().getFullYear()} {BRANDING_DEFAULTS.companyName}. Configurable branding placeholder — update in Admin Settings.
+          © {new Date().getFullYear()} {branding.companyName}. All rights reserved.
         </div>
       </footer>
 

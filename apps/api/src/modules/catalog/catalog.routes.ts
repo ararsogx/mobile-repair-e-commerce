@@ -264,3 +264,14 @@ catalogRouter.post(
     }
   }
 );
+
+catalogRouter.get('/settings/branding', async (_req, res, next) => {
+  try {
+    const { rows } = await pool.query<{ value: Record<string, unknown> }>(
+      "SELECT value FROM business_settings WHERE key = 'branding'"
+    );
+    return sendSuccess(res, rows[0]?.value ?? {});
+  } catch (err) {
+    return next(err);
+  }
+});
