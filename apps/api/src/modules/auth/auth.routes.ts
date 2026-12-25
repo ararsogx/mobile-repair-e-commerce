@@ -32,7 +32,7 @@ function setSessionCookie(res: import('express').Response, rawToken: string) {
   res.cookie(SESSION_COOKIE_NAME, rawToken, {
     httpOnly: true,
     secure: env.COOKIE_SECURE,
-    sameSite: 'lax',
+    sameSite: env.COOKIE_SECURE ? 'none' : 'lax',
     path: '/',
     maxAge: env.SESSION_TTL_HOURS * 60 * 60 * 1000,
   });
@@ -45,7 +45,7 @@ authRouter.get('/csrf-token', (req, res) => {
     res.cookie(CSRF_COOKIE_NAME, token, {
       httpOnly: false,
       secure: env.COOKIE_SECURE,
-      sameSite: 'lax',
+      sameSite: env.COOKIE_SECURE ? 'none' : 'lax',
       path: '/',
     });
   }

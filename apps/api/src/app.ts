@@ -20,11 +20,17 @@ import { sendSuccess } from './utils/errors.js';
 
 export function createApp() {
   const app = express();
+  app.set('trust proxy', 1);
+
+  const allowedOrigins = [env.STOREFRONT_URL, env.ADMIN_URL]
+    .flatMap((u) => u.split(','))
+    .map((u) => u.trim().replace(/\/$/, ''))
+    .filter(Boolean);
 
   app.use(helmet());
   app.use(
     cors({
-      origin: [env.STOREFRONT_URL, env.ADMIN_URL],
+      origin: allowedOrigins,
       credentials: true,
     })
   );

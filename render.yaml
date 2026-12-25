@@ -1,0 +1,45 @@
+databases:
+  - name: nilepixel-postgres
+    databaseName: mobile_commerce
+    plan: free
+    postgresMajorVersion: "16"
+
+services:
+  - type: web
+    name: nilepixel-api
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm --workspace=packages/shared run build && npm --workspace=apps/api run build
+    startCommand: npm --workspace=apps/api run migrate:up && npm --workspace=apps/api run start
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: nilepixel-postgres
+          property: connectionString
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: CSRF_SECRET
+        generateValue: true
+      - key: BUSINESS_CURRENCY
+        value: ETB
+      - key: BUSINESS_TIMEZONE
+        value: Africa/Addis_Ababa
+      - key: PAYMENT_PROVIDER
+        value: telebirr_manual
+      - key: STOREFRONT_URL
+        sync: false
+      - key: ADMIN_URL
+        sync: false
+      - key: TELEBIRR_MANUAL_ACCOUNT_NAME
+        value: NilePixel Mobile Repair
+      - key: TELEBIRR_MANUAL_PHONE
+        sync: false
+      - key: CBE_ACCOUNT_NAME
+        value: NilePixel Mobile Repair
+      - key: CBE_ACCOUNT_NUMBER
+        sync: false

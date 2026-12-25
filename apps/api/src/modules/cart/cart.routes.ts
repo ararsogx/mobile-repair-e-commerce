@@ -52,7 +52,7 @@ export async function resolveOrCreateCartId(req: Request, res: Response): Promis
   res.cookie(GUEST_CART_COOKIE, guestToken, {
     httpOnly: true,
     secure: env.COOKIE_SECURE,
-    sameSite: 'lax',
+    sameSite: env.COOKIE_SECURE ? 'none' : 'lax',
     path: '/',
     maxAge: 30 * 24 * 3600 * 1000,
   });

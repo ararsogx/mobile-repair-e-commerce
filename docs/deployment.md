@@ -1,32 +1,35 @@
-# Deployment & Operations Guide
+# Deployment & Operations Guide (Vercel + Render/Railway)
 
-## 1. Prerequisites
-- Node.js >= 20
-- PostgreSQL 16
-- Reverse proxy (Nginx / Caddy) with TLS termination for HTTPS in production
+## 1. Deploy Backend API & PostgreSQL 16 (Render Blueprint)
+1. Push your repository to GitHub (already done).
+2. In **Render Dashboard**, click **New + → Blueprint** and select `ararsogx/mobile-repair-e-commerce`.
+3. Render automatically reads `render.yaml`, creates `nilepixel-postgres` (PostgreSQL 16) and `nilepixel-api`, runs migrations on startup (`npm --workspace=apps/api run migrate:up`), and exposes `/api/v1/health`.
+4. Note your live API URL (e.g., `https://nilepixel-api.onrender.com`).
 
-## 2. Database Setup & Migrations
-```bash
-# Create database
-createdb mobile_commerce
+*(If using **Railway** instead of Render: add a PostgreSQL 16 service, add a Node service from GitHub with build command `npm install && npm --workspace=packages/shared run build && npm --workspace=apps/api run build` and start command `npm --workspace=apps/api run migrate:up && npm --workspace=apps/api run start`.)*
 
-# Run SQL migrations
-npm run migrate:up
+## 2. Deploy Customer Storefront (Vercel)
+1. In **Vercel**, click **Add New → Project** and import `ararsogx/mobile-repair-e-commerce`.
+2. Set **Root Directory** to `apps/storefront`.
+3. Add Environment Variable:
+   - `VITE_API_BASE_URL` = `https://<your-api-domain>/api/v1`
+4. Deploy. `apps/storefront/vercel.json` handles SPA routing automatically.
 
-# (Development only) Seed demo catalog, repair pricing, and staff accounts
-npm run seed
-```
+## 3. Deploy Admin & Technician Console (Vercel)
+1. In **Vercel**, import `ararsogx/mobile-repair-e-commerce` a second time.
+2. Set **Root Directory** to `apps/admin`.
+3. Add Environment Variable:
+   - `VITE_API_BASE_URL` = `https://<your-api-domain>/api/v1`
+4. Deploy. `apps/admin/vercel.json` handles SPA routing automatically.
 
-## 3. Production Build & Start
-```bash
-npm ci
-npm run build
-NODE_ENV=production node apps/api/dist/server.js
-```
-Serve `apps/storefront/dist` and `apps/admin/dist` via static CDN or Nginx with SPA fallback (`try_files $uri /index.html;`), proxying `/api/*` to the Node API on port `4000`.
-
-## 4. Security Checklist
-- Set `COOKIE_SECURE=true` and `NODE_ENV=production`.
-- Use a unique 64+ character `SESSION_SECRET`.
-- Configure `STOREFRONT_URL` and `ADMIN_URL` to exact HTTPS origins.
-- Schedule automated daily `pg_dump` backups with off-site retention.
+## 4. Connect CORS & Seed Initial Data
+1. In Render/Railway environment variables for `nilepixel-api`, set:
+   - `STOREFRONT_URL` = `https://<your-storefront>.vercel.app`
+   - `ADMIN_URL` = `https://<your-admin>.vercel.app`
+   - `COOKIE_SECURE` = `true`
+   - `TELEBIRR_MANUAL_PHONE` & `CBE_ACCOUNT_NUMBER`
+2. To seed initial roles, demo products, and repair pricing into production/staging DB (run once from Render Shell or locally pointing `DATABASE_URL` to the cloud DB):
+   ```bash
+   npm run seed
+   ```
+   *(Change the seeded `admin@nilepixel.et` password immediately after first login.)*
