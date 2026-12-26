@@ -120,6 +120,19 @@ export function CartPage() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Sticky Mobile Checkout Bar */}
+      <div className="fixed bottom-16 left-0 right-0 z-40 md:hidden border-t border-blue-100 bg-white/95 backdrop-blur-md px-4 py-2.5 flex items-center justify-between gap-3 shadow-[0_-4px_16px_rgba(30,58,138,0.08)] transform-gpu">
+        <div>
+          <p className="text-[11px] text-muted-foreground">{cart.itemCount} item(s)</p>
+          <p className="text-base font-bold tabular-nums">{formatCurrency(cart.total)}</p>
+        </div>
+        <Link to="/checkout">
+          <Button className="rounded-full px-5">
+            Checkout <ArrowRight className="h-4 w-4" />
+          </Button>
+        </Link>
+      </div>
     </div>
   );
 }

@@ -82,35 +82,35 @@ export function ProductCard({ product }: { product: ProductListItem }) {
         )}
       </div>
 
-      <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between gap-4">
+      <div className="p-3 sm:p-5 flex-1 flex flex-col justify-between gap-2.5 sm:gap-4">
         <div>
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-primary">
+          <div className="flex items-center justify-between gap-1.5">
+            <span className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider text-primary truncate">
               {product.brand_name}
             </span>
-            <span className="text-[11px] text-muted-foreground">{product.category_name}</span>
+            <span className="hidden sm:inline text-[11px] text-muted-foreground">{product.category_name}</span>
           </div>
-          <h3 className="font-semibold text-sm sm:text-base text-foreground line-clamp-2 mt-1 group-hover:text-primary transition-colors">
+          <h3 className="font-semibold text-xs sm:text-base text-foreground line-clamp-2 mt-1 group-hover:text-primary transition-colors leading-snug">
             {product.name}
           </h3>
         </div>
 
-        <div className="space-y-2.5 pt-2 border-t border-border/60">
-          <div className="flex items-baseline gap-2 tabular-nums">
-            <span className="text-base sm:text-lg font-bold text-foreground">
+        <div className="space-y-1.5 sm:space-y-2.5 pt-2 border-t border-border/60">
+          <div className="flex flex-wrap items-baseline gap-1.5 sm:gap-2 tabular-nums">
+            <span className="text-sm sm:text-lg font-bold text-foreground">
               {formatCurrency(effective)}
             </span>
             {discountPct > 0 && (
-              <span className="text-xs text-muted-foreground line-through">
+              <span className="text-[11px] sm:text-xs text-muted-foreground line-through">
                 {formatCurrency(original)}
               </span>
             )}
           </div>
 
-          <div className="flex items-center justify-between text-[11px]">
+          <div className="flex items-center justify-between text-[10px] sm:text-[11px]">
             <span className="inline-flex items-center gap-1 text-muted-foreground">
-              <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
-              {product.warranty_months}-mo warranty
+              <ShieldCheck className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-emerald-600 shrink-0" />
+              <span>{product.warranty_months}mo</span>
             </span>
             {inStock && (
               <span
@@ -123,7 +123,7 @@ export function ProductCard({ product }: { product: ProductListItem }) {
                     lowStock ? 'bg-amber-500' : 'bg-emerald-500'
                   }`}
                 />
-                {lowStock ? `Only ${product.total_stock} left` : 'In Stock'}
+                {lowStock ? `${product.total_stock} left` : 'In Stock'}
               </span>
             )}
           </div>

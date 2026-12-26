@@ -355,18 +355,42 @@ export function ProductDetailPage() {
 
       {/* Related Products */}
       {product.relatedProducts.length > 0 && (
-        <section className="space-y-4">
+        <section className="space-y-4 pb-16 md:pb-0">
           <div className="flex items-center justify-between">
             <h2 className="text-xl font-bold">Related Products</h2>
             <Link to="/catalog" className="text-sm text-primary hover:underline">View all</Link>
           </div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
             {product.relatedProducts.map((rp) => (
               <ProductCard key={rp.id} product={rp} />
             ))}
           </div>
         </section>
       )}
+
+      {/* Sticky Mobile Add-to-Cart Bar */}
+      <div className="fixed bottom-16 left-0 right-0 z-40 md:hidden border-t border-blue-100 bg-white/95 backdrop-blur-md px-4 py-2.5 flex items-center justify-between gap-3 shadow-[0_-4px_16px_rgba(30,58,138,0.08)] transform-gpu">
+        <div className="min-w-0">
+          <p className="text-[11px] text-muted-foreground truncate">{product.name}</p>
+          <p className="text-base font-bold tabular-nums text-foreground">{formatCurrency(effectivePrice)}</p>
+        </div>
+        <Button
+          size="md"
+          className="rounded-full px-5 shrink-0"
+          disabled={!activeVariant || activeVariant.available_stock < 1}
+          onClick={handleAddToCart}
+        >
+          {addedFeedback ? (
+            <>
+              <Check className="h-4 w-4" /> Added
+            </>
+          ) : (
+            <>
+              <ShoppingBag className="h-4 w-4" /> Add to Cart
+            </>
+          )}
+        </Button>
+      </div>
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
-import { CheckCircle2, Lock } from 'lucide-react';
+import { CheckCircle2, Lock, Copy, Check } from 'lucide-react';
 import { apiRequest } from '@/services/api';
 import { useCart } from '@/hooks/useCart';
 import { useAuth } from '@/hooks/useAuth';
@@ -52,6 +52,13 @@ export function CheckoutPage() {
   const [receiptFile, setReceiptFile] = useState<File | null>(null);
   const [uploadingReceipt, setUploadingReceipt] = useState(false);
   const [refSubmitted, setRefSubmitted] = useState(false);
+  const [copiedText, setCopiedText] = useState('');
+
+  function copyValue(val: string) {
+    navigator.clipboard?.writeText(val);
+    setCopiedText(val);
+    setTimeout(() => setCopiedText(''), 2000);
+  }
 
   async function uploadReceiptFile(orderNumber: string, file: File): Promise<string> {
     if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
@@ -149,17 +156,31 @@ export function CheckoutPage() {
                     <strong>{result.payment.manualInstructions.channelLabel}</strong>
                   </p>
                   {result.payment.manualInstructions.phone && (
-                    <p>
-                      2. Receiver Phone:{' '}
-                      <strong className="font-mono">{result.payment.manualInstructions.phone}</strong> (
-                      {result.payment.manualInstructions.accountName})
+                    <p className="flex flex-wrap items-center gap-2">
+                      <span>2. Receiver Phone:</span>
+                      <strong className="font-mono">{result.payment.manualInstructions.phone}</strong>
+                      <button
+                        type="button"
+                        onClick={() => copyValue(result.payment.manualInstructions!.phone!)}
+                        className="inline-flex items-center gap-1 rounded-md bg-white border border-blue-200 px-2 py-0.5 text-[11px] font-medium text-blue-700 hover:bg-blue-100"
+                      >
+                        {copiedText === result.payment.manualInstructions.phone ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+                        {copiedText === result.payment.manualInstructions.phone ? 'Copied' : 'Copy'}
+                      </button>
                     </p>
                   )}
                   {result.payment.manualInstructions.accountNumber && (
-                    <p>
-                      2. CBE Account Number:{' '}
-                      <strong className="font-mono">{result.payment.manualInstructions.accountNumber}</strong> (
-                      {result.payment.manualInstructions.accountName})
+                    <p className="flex flex-wrap items-center gap-2">
+                      <span>2. CBE Account:</span>
+                      <strong className="font-mono">{result.payment.manualInstructions.accountNumber}</strong>
+                      <button
+                        type="button"
+                        onClick={() => copyValue(result.payment.manualInstructions!.accountNumber!)}
+                        className="inline-flex items-center gap-1 rounded-md bg-white border border-blue-200 px-2 py-0.5 text-[11px] font-medium text-blue-700 hover:bg-blue-100"
+                      >
+                        {copiedText === result.payment.manualInstructions.accountNumber ? <Check className="h-3 w-3" /> : <Copy className="h-3 w-3" />}
+                        {copiedText === result.payment.manualInstructions.accountNumber ? 'Copied' : 'Copy'}
+                      </button>
                     </p>
                   )}
                   <p>
@@ -203,7 +224,8 @@ export function CheckoutPage() {
                 <strong>Payment Gateway Notice:</strong> {result.payment.message}
               </div>
             )}
-            <div className="flex justify-center gap-3 pt-2">
+            <div className="flex flex-wrap justify-center gap-3 pt-2">
+              <Link to="/orders/track"><Button variant="outline">Track This Order</Button></Link>
               <Link to="/catalog"><Button variant="outline">Continue Shopping</Button></Link>
               {user && <Link to="/account"><Button>View My Orders</Button></Link>}
             </div>

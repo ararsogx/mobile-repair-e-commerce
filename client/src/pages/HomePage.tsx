@@ -233,7 +233,7 @@ export function HomePage() {
             View catalog <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
           {(featured || []).map((p) => (
             <ProductCard key={p.id} product={p} />
           ))}
@@ -326,7 +326,7 @@ export function HomePage() {
             Shop newest <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
           {(newest || []).map((p) => (
             <ProductCard key={p.id} product={p} />
           ))}
@@ -359,7 +359,7 @@ export function HomePage() {
                 All accessories <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
               {accessories.map((p) => (
                 <ProductCard key={p.id} product={p} />
               ))}
