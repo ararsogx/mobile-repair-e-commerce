@@ -15,6 +15,7 @@ import {
   X,
   Tag,
   UserCheck,
+  ChevronDown,
 } from 'lucide-react';
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { Button } from '@/components/ui/button';
@@ -36,7 +37,9 @@ const NAV_ITEMS = [
 export function AdminLayout() {
   const { user, logout, hasRole } = useAdminAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
   const visibleNavItems = NAV_ITEMS.filter((item) => hasRole(...item.roles));
+  const initials = `${user?.firstName?.[0] || ''}${user?.lastName?.[0] || ''}`.toUpperCase() || 'AD';
 
   return (
     <div className="min-h-screen flex bg-background">
@@ -117,8 +120,55 @@ export function AdminLayout() {
           <div className="text-sm text-muted-foreground hidden sm:block">
             Centralized Business Management
           </div>
-          <div className="text-xs text-muted-foreground">
-            Signed in as <span className="font-medium text-foreground">{user?.email}</span>
+          <div className="relative">
+            <button
+              type="button"
+              onClick={() => setProfileOpen((v) => !v)}
+              className="flex items-center gap-2.5 rounded-full border bg-card hover:bg-muted/60 pl-1.5 pr-3 py-1 transition-colors"
+            >
+              <span className="h-7 w-7 rounded-full bg-primary text-primary-foreground text-xs font-semibold flex items-center justify-center">
+                {initials}
+              </span>
+              <span className="text-xs font-medium text-foreground hidden sm:inline">
+                {user?.firstName} {user?.lastName}
+              </span>
+              <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
+            </button>
+
+            {profileOpen && (
+              <div className="absolute right-0 mt-2 w-56 rounded-xl border bg-card shadow-lg p-2 z-50 space-y-1">
+                <div className="px-3 py-2 border-b">
+                  <p className="text-xs font-semibold text-foreground truncate">
+                    {user?.firstName} {user?.lastName}
+                  </p>
+                  <p className="text-[11px] text-muted-foreground truncate">{user?.email}</p>
+                  <p className="text-[10px] font-medium text-primary uppercase mt-0.5">
+                    {user?.roles.join(', ').replace(/_/g, ' ')}
+                  </p>
+                </div>
+                {hasRole('super_admin') && (
+                  <NavLink
+                    to="/settings"
+                    onClick={() => setProfileOpen(false)}
+                    className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium hover:bg-muted text-foreground"
+                  >
+                    <Settings className="h-3.5 w-3.5" />
+                    Business Settings
+                  </NavLink>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setProfileOpen(false);
+                    logout();
+                  }}
+                  className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-destructive hover:bg-destructive/10"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                  Sign Out
+                </button>
+              </div>
+            )}
           </div>
         </header>
 
