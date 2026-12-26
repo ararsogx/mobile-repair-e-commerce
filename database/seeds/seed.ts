@@ -111,7 +111,7 @@ async function seed() {
         condition: 'new',
         featured: true,
         desc: 'Aerospace-grade titanium design with A17 Pro chip, ProMotion 120Hz OLED display, and 48MP main camera system.',
-        image: 'https://images.unsplash.com/photo-1592750475338-74b7b21085ab?auto=format&fit=crop&w=800&q=80',
+        image: '/images/products/iphone-15-pro.jpg',
         variants: [
           { sku: 'APL-15P-128-TI', storage: '128GB', color: 'Natural Titanium', price: 999, discounted: 949, stock: 14 },
           { sku: 'APL-15P-256-BK', storage: '256GB', color: 'Black Titanium', price: 1099, discounted: null, stock: 9 },
@@ -126,7 +126,7 @@ async function seed() {
         condition: 'new',
         featured: true,
         desc: '6.8-inch QHD+ Dynamic AMOLED 2X display, integrated S Pen, 200MP camera, and Snapdragon 8 Gen 3.',
-        image: 'https://images.unsplash.com/photo-1610945415295-d9bbf067e59c?auto=format&fit=crop&w=800&q=80',
+        image: '/images/products/samsung-galaxy-s24-ultra.jpg',
         variants: [
           { sku: 'SAM-S24U-256-GR', storage: '256GB', color: 'Titanium Gray', price: 1199, discounted: 1099, stock: 11 },
           { sku: 'SAM-S24U-512-BK', storage: '512GB', color: 'Titanium Black', price: 1319, discounted: null, stock: 6 },
@@ -141,7 +141,7 @@ async function seed() {
         condition: 'refurbished',
         featured: true,
         desc: 'Professionally inspected and certified 40-point checked Pixel 8 Pro with 12-month store warranty.',
-        image: 'https://images.unsplash.com/photo-1598327105666-5b89351aff97?auto=format&fit=crop&w=800&q=80',
+        image: '/images/products/google-pixel-8-pro.jpg',
         variants: [
           { sku: 'GOO-P8P-128-OB', storage: '128GB', color: 'Obsidian', price: 699, discounted: 589, stock: 8 },
         ],
@@ -155,7 +155,7 @@ async function seed() {
         condition: 'new',
         featured: true,
         desc: 'Apple M2 chip performance in a thin, lightweight 11-inch Liquid Retina tablet.',
-        image: 'https://images.unsplash.com/photo-1544244015-0df4b3ffc6b0?auto=format&fit=crop&w=800&q=80',
+        image: '/images/products/ipad-air-m2-11.jpg',
         variants: [
           { sku: 'APL-IPAD-128-SG', storage: '128GB', color: 'Space Gray', price: 599, discounted: null, stock: 10 },
         ],
@@ -169,7 +169,7 @@ async function seed() {
         condition: 'new',
         featured: false,
         desc: 'Compact 3-port GaN fast charger supporting USB-C Power Delivery for laptops, tablets, and phones.',
-        image: 'https://images.unsplash.com/photo-1583863788434-e58a36330cf0?auto=format&fit=crop&w=800&q=80',
+        image: '/images/products/anker-65w-gan-charger.jpg',
         variants: [
           { sku: 'ANK-65W-BK', storage: null, color: 'Matte Black', price: 49, discounted: 39, stock: 32 },
         ],
