@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -10,6 +10,8 @@ import {
   ShieldCheck,
   Smartphone,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Tablet,
   Zap,
   Headphones,
@@ -51,11 +53,78 @@ const QUICK_CATEGORIES = [
   { title: 'Device Repairs', sub: 'Instant Quote', icon: Wrench, to: '/repairs/book' },
 ];
 
+const TESTIMONIALS = [
+  {
+    name: 'Dawit M.',
+    service: 'iPhone Screen Replacement',
+    quote: 'Booked online, got my exact ETB estimate upfront, and picked up my phone the same afternoon.',
+  },
+  {
+    name: 'Hanna T.',
+    service: 'Certified Refurbished Purchase',
+    quote: 'Paid via Telebirr, uploaded the receipt, and received my phone with warranty documentation.',
+  },
+  {
+    name: 'Yonas K.',
+    service: 'Battery & Charging Port',
+    quote: 'The live ticket tracker showed every step from diagnosing to ready for pickup.',
+  },
+  {
+    name: 'Sara B.',
+    service: 'Samsung Galaxy S24 Ultra',
+    quote: 'Fast delivery in Addis Ababa and genuine sealed box with verified IMEI warranty.',
+  },
+  {
+    name: 'Bereket G.',
+    service: 'Water Damage Diagnostics',
+    quote: 'Technicians saved my data and sent a transparent repair quote before replacing any parts.',
+  },
+  {
+    name: 'Meron A.',
+    service: 'CBE Bank Transfer Checkout',
+    quote: 'One-tap copy for the CBE account number made mobile checkout super smooth.',
+  },
+];
+
 export function HomePage() {
   const branding = useBranding();
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [newsletterStatus, setNewsletterStatus] = useState<'idle' | 'saved' | 'error'>('idle');
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const testimonialTrackRef = useRef<HTMLDivElement | null>(null);
+  const [isTestimonialPaused, setIsTestimonialPaused] = useState(false);
+
+  useEffect(() => {
+    const el = testimonialTrackRef.current;
+    if (!el) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    let rafId = 0;
+    const step = () => {
+      if (!isTestimonialPaused && el) {
+        el.scrollLeft += 0.65;
+        const halfWidth = el.scrollWidth / 2;
+        if (halfWidth > 0 && el.scrollLeft >= halfWidth) {
+          el.scrollLeft -= halfWidth;
+        }
+      }
+      rafId = window.requestAnimationFrame(step);
+    };
+
+    rafId = window.requestAnimationFrame(step);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [isTestimonialPaused]);
+
+  const scrollTestimonials = (direction: 'left' | 'right') => {
+    const el = testimonialTrackRef.current;
+    if (!el) return;
+    const halfWidth = el.scrollWidth / 2;
+    if (direction === 'left' && el.scrollLeft < 340 && halfWidth > 0) {
+      el.scrollLeft += halfWidth;
+    }
+    const amount = direction === 'left' ? -340 : 340;
+    el.scrollBy({ left: amount, behavior: 'smooth' });
+  };
 
   const { data: featured } = useQuery({
     queryKey: ['products', 'featured'],
@@ -371,26 +440,49 @@ export function HomePage() {
       {/* Customer Testimonials */}
       <RevealSection>
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <h2 className="text-xl sm:text-2xl font-bold tracking-tight mb-6">What Customers Say</h2>
-        <div className="grid sm:grid-cols-3 gap-5">
-          {[
-            {
-              name: 'Dawit M.',
-              service: 'iPhone Screen Replacement',
-              quote: 'Booked online, got my exact ETB estimate upfront, and picked up my phone the same afternoon.',
-            },
-            {
-              name: 'Hanna T.',
-              service: 'Certified Refurbished Purchase',
-              quote: 'Paid via Telebirr, uploaded the receipt, and received my phone with warranty documentation.',
-            },
-            {
-              name: 'Yonas K.',
-              service: 'Battery & Charging Port',
-              quote: 'The live ticket tracker showed every step from diagnosing to ready for pickup.',
-            },
-          ].map((t) => (
-            <Card key={t.name}>
+        <div className="flex items-center justify-between gap-4 mb-6">
+          <div>
+            <h2 className="text-xl sm:text-2xl font-bold tracking-tight">What Customers Say</h2>
+            <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
+              Swipe or use arrows to browse verified customer feedback
+            </p>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              className="h-9 w-9 rounded-full"
+              onClick={() => scrollTestimonials('left')}
+              aria-label="Scroll testimonials left"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              className="h-9 w-9 rounded-full"
+              onClick={() => scrollTestimonials('right')}
+              aria-label="Scroll testimonials right"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </Button>
+          </div>
+        </div>
+        <div
+          ref={testimonialTrackRef}
+          onMouseEnter={() => setIsTestimonialPaused(true)}
+          onMouseLeave={() => setIsTestimonialPaused(false)}
+          onTouchStart={() => setIsTestimonialPaused(true)}
+          onTouchEnd={() => setIsTestimonialPaused(false)}
+          className="flex gap-4 sm:gap-5 overflow-x-auto no-scrollbar pb-2 cursor-grab active:cursor-grabbing"
+        >
+          {[...TESTIMONIALS, ...TESTIMONIALS].map((t, idx) => (
+            <Card
+              key={`${t.name}-${idx}`}
+              className="shrink-0 w-[280px] sm:w-[340px] hover:-translate-y-0.5 transition-transform duration-200"
+            >
               <CardContent className="p-5 space-y-2.5">
                 <p className="text-sm text-muted-foreground leading-relaxed">&ldquo;{t.quote}&rdquo;</p>
                 <div className="pt-1">
