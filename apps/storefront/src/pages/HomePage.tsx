@@ -22,6 +22,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
 import { ProductCard, type ProductListItem } from '@/components/ProductCard';
+import { RevealSection } from '@/components/RevealSection';
 
 const FAQS = [
   {
@@ -103,7 +104,7 @@ export function HomePage() {
           backgroundSize: '36px 36px',
         }}
       >
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(59,130,246,0.12)_0%,transparent_65%)]" />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(59,130,246,0.14)_0%,transparent_65%)] animate-pulse-glow" />
 
         <div className="relative max-w-3xl mx-auto text-center space-y-6">
           {/* Brand Emblem */}
@@ -111,39 +112,39 @@ export function HomePage() {
             <img
               src={branding.logoUrl}
               alt={branding.companyName}
-              className="mx-auto h-24 w-24 sm:h-28 sm:w-28 rounded-3xl object-cover shadow-xl shadow-blue-600/20 border border-blue-100"
+              className="mx-auto h-24 w-24 sm:h-28 sm:w-28 rounded-3xl object-cover shadow-xl shadow-blue-600/20 border border-blue-100 animate-float-slow"
             />
           ) : (
-            <div className="mx-auto h-24 w-24 sm:h-28 sm:w-28 rounded-3xl bg-gradient-to-br from-blue-600 to-blue-800 text-white shadow-xl shadow-blue-600/25 flex items-center justify-center">
+            <div className="mx-auto h-24 w-24 sm:h-28 sm:w-28 rounded-3xl bg-gradient-to-br from-blue-600 to-blue-800 text-white shadow-xl shadow-blue-600/25 flex items-center justify-center animate-float-slow">
               <Smartphone className="h-12 w-12 sm:h-14 sm:w-14" />
             </div>
           )}
 
           {/* Pill Badge */}
-          <div className="inline-flex items-center gap-2 rounded-full bg-blue-50/90 border border-blue-200 px-4 py-1.5 text-xs sm:text-sm font-medium text-blue-800 shadow-sm">
+          <div className="inline-flex items-center gap-2 rounded-full bg-blue-50/90 border border-blue-200 px-4 py-1.5 text-xs sm:text-sm font-medium text-blue-800 shadow-sm animate-fade-up">
             <Sparkles className="h-4 w-4 text-blue-600" />
             <span>{branding.tagline}</span>
           </div>
 
           {/* Spaced Brand Eyebrow */}
-          <p className="text-xs sm:text-sm font-semibold tracking-[0.28em] uppercase text-blue-600">
+          <p className="text-xs sm:text-sm font-semibold tracking-[0.28em] uppercase text-blue-600 animate-fade-up-delay-1">
             {branding.companyName}
           </p>
 
           {/* Centered Hero Headline */}
-          <h1 className="text-3xl sm:text-5xl lg:text-[3.5rem] font-bold tracking-tight text-slate-900 leading-[1.12]">
+          <h1 className="text-3xl sm:text-5xl lg:text-[3.5rem] font-bold tracking-tight text-slate-900 leading-[1.12] animate-fade-up-delay-2">
             Flagship devices &amp; precision repairs, built for reliability
           </h1>
 
-          <p className="text-slate-600 text-base sm:text-lg max-w-xl mx-auto leading-relaxed">
+          <p className="text-slate-600 text-base sm:text-lg max-w-xl mx-auto leading-relaxed animate-fade-up-delay-2">
             Shop genuine smartphones, tablets, and accessories—or book a certified repair with
             instant ETB estimates and live ticket tracking.
           </p>
 
           {/* Dual Primary CTAs */}
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-2 animate-fade-up-delay-3">
             <Link to="/catalog">
-              <Button size="lg" className="rounded-full px-7 shadow-lg shadow-blue-600/20">
+              <Button size="lg" className="rounded-full px-7 shadow-lg shadow-blue-600/20 transition-transform hover:-translate-y-0.5 active:scale-95">
                 <ShoppingBag className="h-4 w-4" />
                 Shop Products
               </Button>
@@ -152,7 +153,7 @@ export function HomePage() {
               <Button
                 size="lg"
                 variant="outline"
-                className="rounded-full px-7 bg-white border-blue-200 text-blue-700 hover:bg-blue-50"
+                className="rounded-full px-7 bg-white border-blue-200 text-blue-700 hover:bg-blue-50 transition-transform hover:-translate-y-0.5 active:scale-95"
               >
                 <Wrench className="h-4 w-4" />
                 Book a Repair
@@ -163,6 +164,7 @@ export function HomePage() {
       </section>
 
       {/* Value Propositions Strip */}
+      <RevealSection>
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 relative z-10">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {[
@@ -189,8 +191,10 @@ export function HomePage() {
           })}
         </div>
       </section>
+      </RevealSection>
 
       {/* Shop by Category */}
+      <RevealSection>
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight">Shop by Category</h2>
@@ -219,8 +223,10 @@ export function HomePage() {
           })}
         </div>
       </section>
+      </RevealSection>
 
       {/* Featured Products */}
+      <RevealSection>
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between mb-6">
           <div>
@@ -237,6 +243,7 @@ export function HomePage() {
           ))}
         </div>
       </section>
+      </RevealSection>
 
       {/* Popular Brands */}
       {brands && brands.length > 0 && (
@@ -257,6 +264,7 @@ export function HomePage() {
       )}
 
       {/* Repair Service Lab Banner */}
+      <RevealSection>
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="rounded-3xl bg-gradient-to-br from-blue-950 via-blue-900 to-slate-900 text-white p-8 sm:p-12 space-y-10">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
@@ -311,8 +319,10 @@ export function HomePage() {
           </div>
         </div>
       </section>
+      </RevealSection>
 
       {/* New Arrivals */}
+      <RevealSection>
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-xl sm:text-2xl font-bold tracking-tight">New Arrivals</h2>
@@ -326,6 +336,7 @@ export function HomePage() {
           ))}
         </div>
       </section>
+      </RevealSection>
 
       {/* Special Offers & Popular Accessories */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
@@ -362,6 +373,7 @@ export function HomePage() {
       </section>
 
       {/* Customer Testimonials */}
+      <RevealSection>
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <h2 className="text-xl sm:text-2xl font-bold tracking-tight mb-6">What Customers Say</h2>
         <div className="grid sm:grid-cols-3 gap-5">
@@ -394,6 +406,7 @@ export function HomePage() {
           ))}
         </div>
       </section>
+      </RevealSection>
 
       {/* FAQ + Newsletter */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid lg:grid-cols-2 gap-10 items-start">
