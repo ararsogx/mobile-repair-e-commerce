@@ -9,8 +9,8 @@ services:
     name: nilepixel-api
     runtime: node
     plan: free
-    buildCommand: npm install && npm --workspace=packages/shared run build && npm --workspace=apps/api run build
-    startCommand: npm --workspace=apps/api run migrate:up && npm --workspace=apps/api run start
+    buildCommand: cd backend && npm install && npm run build
+    startCommand: cd backend && npm run migrate:up && npm run start
     healthCheckPath: /api/v1/health
     envVars:
       - key: NODE_ENV
