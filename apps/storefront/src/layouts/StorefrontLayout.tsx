@@ -214,6 +214,7 @@ export function StorefrontLayout() {
               <li><Link to="/catalog?category=tablets" className="hover:text-white transition-colors">Tablets</Link></li>
               <li><Link to="/catalog?category=chargers" className="hover:text-white transition-colors">Chargers &amp; Cables</Link></li>
               <li><Link to="/catalog?condition=refurbished" className="hover:text-white transition-colors">Certified Refurbished</Link></li>
+              <li><Link to="/orders/track" className="hover:text-white transition-colors">Track Order</Link></li>
             </ul>
           </div>
 

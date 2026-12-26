@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { z } from 'zod';
 import { checkoutSchema } from '@mobile-commerce/shared';
 import { pool, withTransaction } from '../../database/pool.js';
 import { AppError, sendSuccess } from '../../utils/errors.js';
@@ -274,3 +275,44 @@ ordersRouter.get('/my/:orderNumber', requireAuth, async (req, res, next) => {
     return next(err);
   }
 });
+
+ordersRouter.post(
+  '/track',
+  validateBody(
+    z.object({
+      orderNumber: z.string().min(4).max(40).trim().transform((v) => v.toUpperCase()),
+      email: z.string().email().transform((v) => v.toLowerCase().trim()),
+    })
+  ),
+  async (req, res, next) => {
+    try {
+      const { orderNumber, email } = req.body;
+      const { rows } = await pool.query(
+        `SELECT id, order_number, status, delivery_method, subtotal, shipping_fee, total_amount, created_at
+         FROM orders
+         WHERE order_number = $1 AND LOWER(customer_email) = $2`,
+        [orderNumber, email]
+      );
+      if (rows.length === 0) {
+        throw new AppError(404, 'ORDER_NOT_FOUND', 'No order matched that order number and email');
+      }
+      const order = rows[0];
+      const [itemsRes, shipmentsRes] = await Promise.all([
+        pool.query(
+          'SELECT id, product_name, sku, variant_label, quantity, line_total, warranty_months FROM order_items WHERE order_id = $1',
+          [order.id]
+        ),
+        pool.query('SELECT carrier, tracking_number, status, shipped_at FROM shipments WHERE order_id = $1', [
+          order.id,
+        ]),
+      ]);
+      return sendSuccess(res, {
+        ...order,
+        items: itemsRes.rows,
+        shipments: shipmentsRes.rows,
+      });
+    } catch (err) {
+      return next(err);
+    }
+  }
+);

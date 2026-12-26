@@ -9,6 +9,7 @@ import { CatalogPage } from '@/pages/CatalogPage';
 import { ProductDetailPage } from '@/pages/ProductDetailPage';
 import { CartPage } from '@/pages/CartPage';
 import { CheckoutPage } from '@/pages/CheckoutPage';
+import { OrderTrackPage } from '@/pages/OrderTrackPage';
 import { RepairLandingPage } from '@/pages/RepairLandingPage';
 import { RepairBookingWizardPage } from '@/pages/RepairBookingWizardPage';
 import { RepairTrackPage } from '@/pages/RepairTrackPage';
@@ -97,6 +98,7 @@ export function App() {
                   <Route path="/products/:slug" element={<ProductDetailPage />} />
                   <Route path="/cart" element={<CartPage />} />
                   <Route path="/checkout" element={<CheckoutPage />} />
+                  <Route path="/orders/track" element={<OrderTrackPage />} />
                   <Route path="/repairs" element={<RepairLandingPage />} />
                   <Route path="/repairs/book" element={<RepairBookingWizardPage />} />
                   <Route path="/repairs/track" element={<RepairTrackPage />} />
