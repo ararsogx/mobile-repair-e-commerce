@@ -279,6 +279,7 @@ async function seed() {
           supportEmail: 'support@nilepixel.et',
           currency: 'ETB',
           paymentProvider: 'telebirr_manual',
+          logoUrl: '/logo.png',
         }),
       ]
     );

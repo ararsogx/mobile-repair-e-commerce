@@ -36,9 +36,14 @@ export function AdminLoginPage() {
     <div className="min-h-screen flex items-center justify-center bg-slate-950 px-4">
       <Card className="w-full max-w-md">
         <CardContent className="p-6 sm:p-8 space-y-5">
-          <div>
-            <h1 className="text-xl font-bold">Operations Console Sign In</h1>
-            <p className="text-sm text-muted-foreground">Authorized staff and technicians only</p>
+          <div className="flex items-center gap-3">
+            <span className="h-10 w-10 rounded-xl bg-blue-600 flex items-center justify-center p-1.5 shrink-0">
+              <img src="/logo.png" alt="NilePixel Logo" className="h-full w-full object-contain" />
+            </span>
+            <div>
+              <h1 className="text-xl font-bold">NilePixel Operations Console</h1>
+              <p className="text-sm text-muted-foreground">Authorized staff and technicians only</p>
+            </div>
           </div>
           <form onSubmit={handleSubmit} className="space-y-4">
             <Input type="email" required placeholder="Staff email" value={email} onChange={(e) => setEmail(e.target.value)} />

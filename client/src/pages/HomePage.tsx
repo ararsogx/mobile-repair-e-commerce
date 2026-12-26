@@ -108,17 +108,13 @@ export function HomePage() {
 
         <div className="relative max-w-3xl mx-auto text-center space-y-6">
           {/* Brand Emblem */}
-          {branding.logoUrl ? (
+          <div className="mx-auto h-24 w-24 sm:h-28 sm:w-28 rounded-3xl bg-gradient-to-br from-blue-600 to-blue-800 shadow-xl shadow-blue-600/25 flex items-center justify-center p-4 animate-float-slow">
             <img
-              src={branding.logoUrl}
+              src={branding.logoUrl || '/logo.png'}
               alt={branding.companyName}
-              className="mx-auto h-24 w-24 sm:h-28 sm:w-28 rounded-3xl object-cover shadow-xl shadow-blue-600/20 border border-blue-100 animate-float-slow"
+              className="h-full w-full object-contain"
             />
-          ) : (
-            <div className="mx-auto h-24 w-24 sm:h-28 sm:w-28 rounded-3xl bg-gradient-to-br from-blue-600 to-blue-800 text-white shadow-xl shadow-blue-600/25 flex items-center justify-center animate-float-slow">
-              <Smartphone className="h-12 w-12 sm:h-14 sm:w-14" />
-            </div>
-          )}
+          </div>
 
           {/* Pill Badge */}
           <div className="inline-flex items-center gap-2 rounded-full bg-blue-50/90 border border-blue-200 px-4 py-1.5 text-xs sm:text-sm font-medium text-blue-800 shadow-sm animate-fade-up">

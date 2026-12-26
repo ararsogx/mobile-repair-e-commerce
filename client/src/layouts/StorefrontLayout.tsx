@@ -61,17 +61,13 @@ export function StorefrontLayout() {
           <div className="rounded-full border border-blue-100 bg-white/95 backdrop-blur-md shadow-lg shadow-blue-950/5 px-3 sm:px-5 h-14 sm:h-16 flex items-center justify-between gap-3">
             {/* Brand Logo + Name */}
             <Link to="/" className="flex items-center gap-2.5 shrink-0 group">
-              {branding.logoUrl ? (
+              <span className="h-9 w-9 sm:h-10 sm:w-10 rounded-full bg-blue-600 flex items-center justify-center shadow-sm group-hover:bg-blue-700 transition-colors p-1.5">
                 <img
-                  src={branding.logoUrl}
+                  src={branding.logoUrl || '/logo.png'}
                   alt={branding.companyName}
-                  className="h-9 w-9 sm:h-10 sm:w-10 rounded-full object-cover border border-blue-100"
+                  className="h-full w-full object-contain"
                 />
-              ) : (
-                <span className="h-9 w-9 sm:h-10 sm:w-10 rounded-full bg-blue-600 text-white flex items-center justify-center shadow-sm group-hover:bg-blue-700 transition-colors">
-                  <Smartphone className="h-4 w-4 sm:h-5 sm:w-5" />
-                </span>
-              )}
+              </span>
               <span className="font-bold text-sm sm:text-base tracking-tight text-slate-900 truncate max-w-[140px] sm:max-w-none">
                 {branding.companyName}
               </span>
@@ -189,8 +185,8 @@ export function StorefrontLayout() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
           <div className="space-y-4">
             <div className="flex items-center gap-2.5 text-white font-bold text-base">
-              <span className="h-8 w-8 rounded-full bg-blue-600 flex items-center justify-center">
-                <Smartphone className="h-4 w-4 text-white" />
+              <span className="h-9 w-9 rounded-full bg-blue-600 flex items-center justify-center p-1.5">
+                <img src={branding.logoUrl || '/logo.png'} alt={branding.companyName} className="h-full w-full object-contain" />
               </span>
               <span>{branding.companyName}</span>
             </div>

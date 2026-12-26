@@ -8,4 +8,5 @@ export const BRANDING_DEFAULTS = {
   address: 'Addis Ababa, Ethiopia',
   hours: 'Mon–Sat: 9:00 AM – 7:00 PM',
   currency: 'ETB',
+  logoUrl: '/logo.png',
 };

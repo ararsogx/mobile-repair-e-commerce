@@ -50,9 +50,14 @@ export function AdminLayout() {
         }`}
       >
         <div className="h-16 px-5 flex items-center justify-between border-b border-slate-800">
-          <div>
-            <p className="text-sm font-semibold text-white tracking-tight">Operations Console</p>
-            <p className="text-[11px] text-slate-400">E-Commerce &amp; Repairs</p>
+          <div className="flex items-center gap-2.5">
+            <span className="h-8 w-8 rounded-lg bg-blue-600 flex items-center justify-center p-1 shrink-0">
+              <img src="/logo.png" alt="NilePixel Logo" className="h-full w-full object-contain" />
+            </span>
+            <div>
+              <p className="text-sm font-semibold text-white tracking-tight">NilePixel Console</p>
+              <p className="text-[11px] text-slate-400">E-Commerce &amp; Repairs</p>
+            </div>
           </div>
           <button
             type="button"
