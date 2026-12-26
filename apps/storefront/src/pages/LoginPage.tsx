@@ -49,10 +49,15 @@ export function LoginPage() {
               {loading ? 'Signing in...' : 'Sign In'}
             </Button>
           </form>
-          <p className="text-xs text-center text-muted-foreground">
-            Don&apos;t have an account?{' '}
-            <Link to="/register" className="text-primary font-medium hover:underline">Create account</Link>
-          </p>
+          <div className="flex items-center justify-between text-xs text-muted-foreground">
+            <span>
+              Don&apos;t have an account?{' '}
+              <Link to="/register" className="text-primary font-medium hover:underline">Create account</Link>
+            </span>
+            <Link to="/forgot-password" className="text-primary font-medium hover:underline">
+              Forgot password?
+            </Link>
+          </div>
         </CardContent>
       </Card>
     </div>

@@ -394,7 +394,11 @@ repairsRouter.get('/my', requireAuth, async (req, res, next) => {
       `SELECT rt.id, rt.ticket_number, rt.status, rt.service_method, rt.initial_estimate_total,
               rt.approved_total, rt.warranty_days, rt.created_at, rt.completed_at,
               dm.name AS device_model, b.name AS brand_name,
-              ra.appointment_date, ra.time_slot
+              ra.appointment_date, ra.time_slot,
+              (SELECT json_build_object('id', re.id, 'total_amount', re.total_amount, 'notes', re.notes)
+               FROM repair_estimates re
+               WHERE re.repair_ticket_id = rt.id AND re.status = 'pending' AND re.is_initial = FALSE
+               ORDER BY re.version DESC LIMIT 1) AS pending_estimate
        FROM repair_tickets rt
        JOIN device_models dm ON dm.id = rt.device_model_id
        JOIN brands b ON b.id = dm.brand_id

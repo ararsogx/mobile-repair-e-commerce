@@ -43,9 +43,25 @@ export function OrdersPage() {
   }
 
   async function updateStatus(orderId: string, status: string) {
+    let trackingNumber: string | undefined;
+    let carrier: string | undefined;
+    if (status === 'shipped') {
+      carrier = window.prompt('Carrier name (optional):') || undefined;
+      trackingNumber = window.prompt('Tracking number (optional):') || undefined;
+    }
     await apiRequest(`/admin/orders/${orderId}/status`, {
       method: 'PATCH',
-      body: JSON.stringify({ status }),
+      body: JSON.stringify({ status, carrier, trackingNumber }),
+    });
+    queryClient.invalidateQueries({ queryKey: ['admin', 'orders'] });
+  }
+
+  async function refundOrder(orderId: string) {
+    const reason = window.prompt('Enter refund reason:');
+    if (!reason || reason.trim().length < 3) return;
+    await apiRequest(`/admin/orders/${orderId}/refund`, {
+      method: 'POST',
+      body: JSON.stringify({ reason: reason.trim() }),
     });
     queryClient.invalidateQueries({ queryKey: ['admin', 'orders'] });
   }
@@ -112,15 +128,22 @@ export function OrdersPage() {
                   </td>
                   <td className="p-3"><Badge>{o.status}</Badge></td>
                   <td className="p-3">
-                    <select
-                      value={o.status}
-                      onChange={(e) => updateStatus(o.id, e.target.value)}
-                      className="h-8 rounded-md border bg-card px-2 text-xs"
-                    >
-                      {ORDER_STATUSES.map((s) => (
-                        <option key={s} value={s}>{s}</option>
-                      ))}
-                    </select>
+                    <div className="flex items-center gap-2">
+                      <select
+                        value={o.status}
+                        onChange={(e) => updateStatus(o.id, e.target.value)}
+                        className="h-8 rounded-md border bg-card px-2 text-xs"
+                      >
+                        {ORDER_STATUSES.map((s) => (
+                          <option key={s} value={s}>{s}</option>
+                        ))}
+                      </select>
+                      {o.payment_status === 'paid' && o.status !== 'refunded' && (
+                        <Button size="sm" variant="destructive" onClick={() => refundOrder(o.id)} className="h-8 text-xs">
+                          Refund
+                        </Button>
+                      )}
+                    </div>
                   </td>
                 </tr>
               ))}

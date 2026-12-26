@@ -3,12 +3,31 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { apiRequest } from '@/services/api';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 
 export function InventoryPage() {
   const queryClient = useQueryClient();
   const [deltas, setDeltas] = useState<Record<string, string>>({});
+
+  const { data: movements } = useQuery({
+    queryKey: ['admin', 'inventory-movements'],
+    queryFn: async () =>
+      (
+        await apiRequest<
+          Array<{
+            id: string;
+            sku: string;
+            product_name: string;
+            movement_type: string;
+            quantity_delta: number;
+            note: string | null;
+            actor_email: string | null;
+            created_at: string;
+          }>
+        >('/admin/inventory/movements')
+      ).data,
+  });
 
   const { data: items } = useQuery({
     queryKey: ['admin', 'inventory'],
@@ -39,6 +58,7 @@ export function InventoryPage() {
     });
     setDeltas((prev) => ({ ...prev, [variantId]: '' }));
     queryClient.invalidateQueries({ queryKey: ['admin', 'inventory'] });
+    queryClient.invalidateQueries({ queryKey: ['admin', 'inventory-movements'] });
   }
 
   return (
@@ -84,6 +104,34 @@ export function InventoryPage() {
                       <Button size="sm" onClick={() => handleRestock(i.variant_id)}>Save</Button>
                     </div>
                   </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader><CardTitle>Recent Stock Movements</CardTitle></CardHeader>
+        <CardContent className="p-0 overflow-x-auto">
+          <table className="w-full min-w-[640px] text-sm">
+            <thead className="bg-muted/50 border-b text-left">
+              <tr>
+                <th className="p-3 font-medium">SKU</th>
+                <th className="p-3 font-medium">Product</th>
+                <th className="p-3 font-medium">Type</th>
+                <th className="p-3 font-medium">Delta</th>
+                <th className="p-3 font-medium">Note</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y">
+              {(movements || []).map((m) => (
+                <tr key={m.id}>
+                  <td className="p-3 font-mono text-xs">{m.sku}</td>
+                  <td className="p-3">{m.product_name}</td>
+                  <td className="p-3 capitalize">{m.movement_type}</td>
+                  <td className="p-3 font-semibold">{m.quantity_delta > 0 ? `+${m.quantity_delta}` : m.quantity_delta}</td>
+                  <td className="p-3 text-xs text-muted-foreground">{m.note}</td>
                 </tr>
               ))}
             </tbody>

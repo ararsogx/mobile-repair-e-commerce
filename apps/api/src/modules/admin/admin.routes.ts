@@ -416,6 +416,25 @@ adminRouter.post(
   }
 );
 
+adminRouter.get('/inventory/movements', async (_req, res, next) => {
+  try {
+    const { rows } = await pool.query(`
+      SELECT im.id, im.movement_type, im.quantity_delta, im.note, im.created_at,
+             pv.sku, p.name AS product_name,
+             u.email AS actor_email
+      FROM inventory_movements im
+      JOIN product_variants pv ON pv.id = im.variant_id
+      JOIN products p ON p.id = pv.product_id
+      LEFT JOIN users u ON u.id = im.performed_by
+      ORDER BY im.created_at DESC
+      LIMIT 50
+    `);
+    return sendSuccess(res, rows);
+  } catch (err) {
+    return next(err);
+  }
+});
+
 // 4. Orders Management
 adminRouter.get('/orders', async (req, res, next) => {
   try {
@@ -518,6 +537,41 @@ adminRouter.patch(
       });
 
       return sendSuccess(res, { updated: true, status });
+    } catch (err) {
+      return next(err);
+    }
+  }
+);
+
+adminRouter.post(
+  '/orders/:id/refund',
+  requireRole('super_admin', 'store_manager'),
+  validateBody(z.object({ reason: z.string().min(3).max(500).trim() })),
+  async (req, res, next) => {
+    try {
+      await withTransaction(async (client) => {
+        const payRes = await client.query<{ id: string; amount: string; status: string }>(
+          "SELECT id, amount, status FROM payments WHERE order_id = $1 AND status = 'paid' ORDER BY created_at DESC LIMIT 1 FOR UPDATE",
+          [req.params.id]
+        );
+        if (payRes.rows.length === 0) {
+          throw new AppError(400, 'NO_PAID_PAYMENT', 'Only paid orders can be refunded');
+        }
+        const payment = payRes.rows[0];
+        await client.query(
+          `INSERT INTO refunds (payment_id, order_id, amount, reason, status, processed_by)
+           VALUES ($1, $2, $3, $4, 'recorded', $5)`,
+          [payment.id, req.params.id, payment.amount, req.body.reason, req.user!.id]
+        );
+        await client.query("UPDATE payments SET status = 'refunded', updated_at = NOW() WHERE id = $1", [payment.id]);
+        await client.query("UPDATE orders SET status = 'refunded', updated_at = NOW() WHERE id = $1", [req.params.id]);
+        await client.query(
+          `INSERT INTO audit_logs (actor_id, action, entity_type, entity_id, metadata)
+           VALUES ($1, 'order.refunded', 'order', $2, $3)`,
+          [req.user!.id, req.params.id, JSON.stringify({ amount: payment.amount, reason: req.body.reason })]
+        );
+      });
+      return sendSuccess(res, { refunded: true });
     } catch (err) {
       return next(err);
     }
@@ -871,6 +925,35 @@ adminRouter.get('/appointments', async (_req, res, next) => {
     return next(err);
   }
 });
+
+adminRouter.patch(
+  '/appointments/:id',
+  requireRole('super_admin', 'repair_manager', 'customer_support'),
+  validateBody(
+    z.object({
+      status: z.enum(['scheduled', 'confirmed', 'rescheduled', 'cancelled', 'completed']),
+      appointmentDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+      timeSlot: z.string().min(3).max(40).optional(),
+    })
+  ),
+  async (req, res, next) => {
+    try {
+      const b = req.body;
+      await pool.query(
+        `UPDATE repair_appointments
+         SET status = $1,
+             appointment_date = COALESCE($2::date, appointment_date),
+             time_slot = COALESCE($3, time_slot),
+             updated_at = NOW()
+         WHERE id = $4`,
+        [b.status, b.appointmentDate ?? null, b.timeSlot ?? null, req.params.id]
+      );
+      return sendSuccess(res, { updated: true });
+    } catch (err) {
+      return next(err);
+    }
+  }
+);
 
 adminRouter.get('/staff', requireRole('super_admin'), async (_req, res, next) => {
   try {

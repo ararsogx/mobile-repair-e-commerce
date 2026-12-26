@@ -1,11 +1,13 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ShieldCheck, ShoppingBag, Star, Check, ChevronRight, Truck } from 'lucide-react';
 import { apiRequest } from '@/services/api';
+import { useAuth } from '@/hooks/useAuth';
 import { useCart } from '@/hooks/useCart';
 import { formatCurrency } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { ProductCard, type ProductListItem } from '@/components/ProductCard';
 
@@ -25,6 +27,7 @@ interface ProductDetail {
   slug: string;
   model: string;
   description: string;
+  specifications?: Record<string, string>;
   condition: 'new' | 'refurbished';
   warranty_months: number;
   brand_name: string;
@@ -45,13 +48,19 @@ interface ProductDetail {
 
 export function ProductDetailPage() {
   const { slug } = useParams();
+  const { user } = useAuth();
   const { addItem } = useCart();
+  const queryClient = useQueryClient();
   const [selectedVariantId, setSelectedVariantId] = useState<string>('');
   const [activeImageIdx, setActiveImageIdx] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [imgFailed, setImgFailed] = useState(false);
   const [addedFeedback, setAddedFeedback] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [reviewRating, setReviewRating] = useState(5);
+  const [reviewTitle, setReviewTitle] = useState('');
+  const [reviewComment, setReviewComment] = useState('');
+  const [reviewMsg, setReviewMsg] = useState('');
 
   const { data: product, isLoading } = useQuery({
     queryKey: ['product', slug],
@@ -267,8 +276,58 @@ export function ProductDetailPage() {
       </div>
 
       {/* Reviews */}
-      <section className="space-y-4">
+      <section className="space-y-6">
         <h2 className="text-xl font-bold">Customer Reviews ({product.reviews.length})</h2>
+        {user && (
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              await apiRequest(`/products/${product.id}/reviews`, {
+                method: 'POST',
+                body: JSON.stringify({
+                  rating: reviewRating,
+                  title: reviewTitle || undefined,
+                  comment: reviewComment,
+                }),
+              });
+              setReviewTitle('');
+              setReviewComment('');
+              setReviewMsg('Review submitted!');
+              queryClient.invalidateQueries({ queryKey: ['product', slug] });
+            }}
+            className="rounded-xl border bg-card p-5 space-y-3 max-w-xl"
+          >
+            <h3 className="font-semibold text-sm">Write a Review</h3>
+            <div className="flex items-center gap-3">
+              <label className="text-xs text-muted-foreground">Rating:</label>
+              <select
+                value={reviewRating}
+                onChange={(e) => setReviewRating(Number(e.target.value))}
+                className="h-9 rounded-md border px-2 text-sm bg-card"
+              >
+                {[5, 4, 3, 2, 1].map((n) => (
+                  <option key={n} value={n}>{n} Stars</option>
+                ))}
+              </select>
+              <Input
+                placeholder="Review headline (optional)"
+                value={reviewTitle}
+                onChange={(e) => setReviewTitle(e.target.value)}
+              />
+            </div>
+            <Input
+              required
+              minLength={5}
+              placeholder="Share your experience with this device..."
+              value={reviewComment}
+              onChange={(e) => setReviewComment(e.target.value)}
+            />
+            <div className="flex items-center gap-3">
+              <Button type="submit" size="sm">Submit Review</Button>
+              {reviewMsg && <span className="text-xs text-emerald-700 font-medium">{reviewMsg}</span>}
+            </div>
+          </form>
+        )}
         {product.reviews.length === 0 ? (
           <div className="rounded-xl border bg-card p-6 text-sm text-muted-foreground">
             No customer reviews yet for this device.

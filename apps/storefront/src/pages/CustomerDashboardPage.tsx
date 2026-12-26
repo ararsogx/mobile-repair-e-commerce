@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Navigate, Link } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Package, Wrench, MapPin, User, Bell, Trash2, Printer } from 'lucide-react';
+import { Package, Wrench, MapPin, User, Bell, Trash2, Printer, ShieldCheck } from 'lucide-react';
 import { apiRequest } from '@/services/api';
 import { useAuth } from '@/hooks/useAuth';
 import { formatCurrency } from '@/lib/utils';
@@ -10,7 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 
-type TabKey = 'overview' | 'addresses' | 'profile';
+type TabKey = 'overview' | 'warranties' | 'addresses' | 'profile';
 
 export function CustomerDashboardPage() {
   const { user, isLoading, logout, refetch } = useAuth();
@@ -30,6 +30,10 @@ export function CustomerDashboardPage() {
   const [lastName, setLastName] = useState(user?.lastName || '');
   const [profilePhone, setProfilePhone] = useState(user?.phone || '');
   const [profileMsg, setProfileMsg] = useState('');
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [pwMsg, setPwMsg] = useState('');
+  const [pwError, setPwError] = useState('');
   const [selectedOrderNumber, setSelectedOrderNumber] = useState<string | null>(null);
 
   const { data: orderDetail } = useQuery({
@@ -71,6 +75,46 @@ export function CustomerDashboardPage() {
     enabled: Boolean(user),
   });
 
+  const { data: myRepairs } = useQuery({
+    queryKey: ['customer', 'my-repairs'],
+    queryFn: async () =>
+      (
+        await apiRequest<
+          Array<{
+            id: string;
+            ticket_number: string;
+            status: string;
+            device_model: string;
+            brand_name: string;
+            initial_estimate_total: string;
+            approved_total: string | null;
+            warranty_days: number;
+            completed_at: string | null;
+            pending_estimate: { id: string; total_amount: string; notes: string } | null;
+          }>
+        >('/repairs/my')
+      ).data,
+    enabled: Boolean(user),
+  });
+
+  const { data: myOrders } = useQuery({
+    queryKey: ['customer', 'my-orders'],
+    queryFn: async () =>
+      (
+        await apiRequest<
+          Array<{
+            id: string;
+            order_number: string;
+            status: string;
+            total_amount: string;
+            payment_status: string | null;
+            created_at: string;
+          }>
+        >('/orders/my')
+      ).data,
+    enabled: Boolean(user && activeTab === 'warranties'),
+  });
+
   const { data: addresses } = useQuery({
     queryKey: ['customer', 'addresses'],
     queryFn: async () =>
@@ -110,6 +154,32 @@ export function CustomerDashboardPage() {
     queryClient.invalidateQueries({ queryKey: ['customer', 'addresses'] });
   }
 
+  async function handleEstimateDecision(ticketId: string, estimateId: string, decision: 'approved' | 'rejected') {
+    await apiRequest(`/repairs/my/${ticketId}/estimates/${estimateId}/decision`, {
+      method: 'POST',
+      body: JSON.stringify({ decision }),
+    });
+    queryClient.invalidateQueries({ queryKey: ['customer', 'my-repairs'] });
+    queryClient.invalidateQueries({ queryKey: ['customer', 'overview'] });
+  }
+
+  async function handleChangePassword(e: React.FormEvent) {
+    e.preventDefault();
+    setPwError('');
+    setPwMsg('');
+    try {
+      await apiRequest('/customers/change-password', {
+        method: 'POST',
+        body: JSON.stringify({ currentPassword, newPassword }),
+      });
+      setCurrentPassword('');
+      setNewPassword('');
+      setPwMsg('Password changed successfully.');
+    } catch (err) {
+      setPwError(err instanceof Error ? err.message : 'Unable to change password');
+    }
+  }
+
   async function handleUpdateProfile(e: React.FormEvent) {
     e.preventDefault();
     await apiRequest('/customers/profile', {
@@ -137,8 +207,9 @@ export function CustomerDashboardPage() {
       <div className="flex gap-2 overflow-x-auto pb-1 border-b">
         {[
           { key: 'overview', label: 'Overview', icon: Package },
+          { key: 'warranties', label: 'Warranties & Payments', icon: ShieldCheck },
           { key: 'addresses', label: 'Saved Addresses', icon: MapPin },
-          { key: 'profile', label: 'Profile Settings', icon: User },
+          { key: 'profile', label: 'Profile & Security', icon: User },
         ].map((t) => {
           const Icon = t.icon;
           const active = activeTab === t.key;
@@ -206,20 +277,45 @@ export function CustomerDashboardPage() {
                   </h2>
                   <Link to="/repairs/track" className="text-xs text-primary hover:underline">Track ticket</Link>
                 </div>
-                {!overview?.activeRepairs.length ? (
+                {!myRepairs?.length ? (
                   <p className="text-sm text-muted-foreground">No repair tickets found.</p>
                 ) : (
                   <div className="divide-y">
-                    {overview.activeRepairs.map((r) => (
-                      <div key={r.id} className="py-3 flex items-center justify-between gap-2 text-sm">
-                        <div className="min-w-0">
-                          <p className="font-medium font-mono text-xs sm:text-sm truncate">{r.ticket_number}</p>
-                          <p className="text-xs text-muted-foreground truncate">{r.brand_name} {r.device_model}</p>
+                    {myRepairs.map((r) => (
+                      <div key={r.id} className="py-3 space-y-2 text-sm">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="min-w-0">
+                            <p className="font-medium font-mono text-xs sm:text-sm truncate">{r.ticket_number}</p>
+                            <p className="text-xs text-muted-foreground truncate">{r.brand_name} {r.device_model}</p>
+                          </div>
+                          <div className="text-right space-y-1 shrink-0">
+                            <p className="font-semibold tabular-nums">{formatCurrency(r.approved_total ?? r.initial_estimate_total)}</p>
+                            <Badge>{r.status.replace(/_/g, ' ')}</Badge>
+                          </div>
                         </div>
-                        <div className="text-right space-y-1 shrink-0">
-                          <p className="font-semibold tabular-nums">{formatCurrency(r.initial_estimate_total)}</p>
-                          <Badge>{r.status.replace(/_/g, ' ')}</Badge>
-                        </div>
+                        {r.pending_estimate && (
+                          <div className="rounded-lg bg-amber-50 border border-amber-200 p-3 text-xs space-y-2">
+                            <p className="font-semibold text-amber-900">
+                              Revised Quote Pending Approval: {formatCurrency(r.pending_estimate.total_amount)}
+                            </p>
+                            <p className="text-amber-800">{r.pending_estimate.notes}</p>
+                            <div className="flex gap-2">
+                              <Button
+                                size="sm"
+                                onClick={() => handleEstimateDecision(r.id, r.pending_estimate!.id, 'approved')}
+                              >
+                                Approve Quote
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => handleEstimateDecision(r.id, r.pending_estimate!.id, 'rejected')}
+                              >
+                                Decline
+                              </Button>
+                            </div>
+                          </div>
+                        )}
                       </div>
                     ))}
                   </div>
@@ -300,19 +396,89 @@ export function CustomerDashboardPage() {
         </div>
       )}
 
+      {activeTab === 'warranties' && (
+        <div className="grid lg:grid-cols-2 gap-6">
+          <Card>
+            <CardContent className="p-6 space-y-3">
+              <h2 className="font-semibold text-base">Repair Warranties</h2>
+              {!myRepairs?.length ? (
+                <p className="text-sm text-muted-foreground">No repair warranty records yet.</p>
+              ) : (
+                <div className="divide-y text-sm">
+                  {myRepairs.map((r) => (
+                    <div key={r.id} className="py-3 flex justify-between gap-2">
+                      <div>
+                        <p className="font-medium font-mono text-xs">{r.ticket_number}</p>
+                        <p className="text-xs text-muted-foreground">{r.brand_name} {r.device_model}</p>
+                      </div>
+                      <Badge variant="success">{r.warranty_days}-day warranty</Badge>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="p-6 space-y-3">
+              <h2 className="font-semibold text-base">Order Payment History</h2>
+              {!myOrders?.length ? (
+                <p className="text-sm text-muted-foreground">No orders recorded yet.</p>
+              ) : (
+                <div className="divide-y text-sm">
+                  {myOrders.map((o) => (
+                    <div key={o.id} className="py-3 flex justify-between gap-2">
+                      <div>
+                        <button
+                          type="button"
+                          onClick={() => setSelectedOrderNumber(o.order_number)}
+                          className="font-mono text-xs font-medium text-primary hover:underline"
+                        >
+                          {o.order_number}
+                        </button>
+                        <p className="text-xs text-muted-foreground">{new Date(o.created_at).toLocaleDateString()}</p>
+                      </div>
+                      <div className="text-right">
+                        <p className="font-semibold tabular-nums">{formatCurrency(o.total_amount)}</p>
+                        <Badge variant="outline">{o.payment_status || o.status}</Badge>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
       {activeTab === 'profile' && (
-        <Card className="max-w-lg">
-          <CardContent className="p-6 space-y-4">
-            <h2 className="font-semibold text-base">Profile Settings</h2>
-            <form onSubmit={handleUpdateProfile} className="space-y-3">
-              <Input required placeholder="First Name" value={firstName} onChange={(e) => setFirstName(e.target.value)} />
-              <Input required placeholder="Last Name" value={lastName} onChange={(e) => setLastName(e.target.value)} />
-              <Input placeholder="Phone Number" value={profilePhone} onChange={(e) => setProfilePhone(e.target.value)} />
-              <Button type="submit">Update Profile</Button>
-              {profileMsg && <p className="text-xs text-emerald-700 font-medium">{profileMsg}</p>}
-            </form>
-          </CardContent>
-        </Card>
+        <div className="grid lg:grid-cols-2 gap-6">
+          <Card>
+            <CardContent className="p-6 space-y-4">
+              <h2 className="font-semibold text-base">Profile Settings</h2>
+              <form onSubmit={handleUpdateProfile} className="space-y-3">
+                <Input required placeholder="First Name" value={firstName} onChange={(e) => setFirstName(e.target.value)} />
+                <Input required placeholder="Last Name" value={lastName} onChange={(e) => setLastName(e.target.value)} />
+                <Input placeholder="Phone Number" value={profilePhone} onChange={(e) => setProfilePhone(e.target.value)} />
+                <Button type="submit">Update Profile</Button>
+                {profileMsg && <p className="text-xs text-emerald-700 font-medium">{profileMsg}</p>}
+              </form>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="p-6 space-y-4">
+              <h2 className="font-semibold text-base">Password &amp; Security</h2>
+              <form onSubmit={handleChangePassword} className="space-y-3">
+                <Input type="password" required placeholder="Current Password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} />
+                <Input type="password" required minLength={8} placeholder="New Password (min 8 chars)" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
+                <Button type="submit">Change Password</Button>
+                {pwMsg && <p className="text-xs text-emerald-700 font-medium">{pwMsg}</p>}
+                {pwError && <p className="text-xs text-destructive">{pwError}</p>}
+              </form>
+            </CardContent>
+          </Card>
+        </div>
       )}
 
       {selectedOrderNumber && orderDetail && (

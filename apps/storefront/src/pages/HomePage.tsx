@@ -66,6 +66,11 @@ export function HomePage() {
     queryFn: async () => (await apiRequest<ProductListItem[]>('/products?sort=newest&limit=4')).data,
   });
 
+  const { data: accessories } = useQuery({
+    queryKey: ['products', 'accessories'],
+    queryFn: async () => (await apiRequest<ProductListItem[]>('/products?category=chargers&limit=4')).data,
+  });
+
   const { data: brands } = useQuery({
     queryKey: ['brands'],
     queryFn: async () =>
@@ -318,6 +323,74 @@ export function HomePage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {(newest || []).map((p) => (
             <ProductCard key={p.id} product={p} />
+          ))}
+        </div>
+      </section>
+
+      {/* Special Offers & Popular Accessories */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+        <div className="rounded-2xl border border-blue-200 bg-blue-50/70 p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="space-y-1">
+            <span className="text-xs font-bold uppercase tracking-wider text-blue-700">Special Offers</span>
+            <h2 className="text-xl sm:text-2xl font-bold text-slate-900">
+              Save on Certified Refurbished Flagships
+            </h2>
+            <p className="text-sm text-slate-600">
+              40-point hardware inspected devices with full store warranty at lower prices.
+            </p>
+          </div>
+          <Link to="/catalog?condition=refurbished">
+            <Button className="rounded-full shrink-0">Shop Refurbished Deals</Button>
+          </Link>
+        </div>
+
+        {accessories && accessories.length > 0 && (
+          <div>
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-xl sm:text-2xl font-bold tracking-tight">Popular Accessories</h2>
+              <Link to="/catalog?category=chargers" className="text-sm font-medium text-primary hover:underline flex items-center gap-1">
+                All accessories <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+              {accessories.map((p) => (
+                <ProductCard key={p.id} product={p} />
+              ))}
+            </div>
+          </div>
+        )}
+      </section>
+
+      {/* Customer Testimonials */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <h2 className="text-xl sm:text-2xl font-bold tracking-tight mb-6">What Customers Say</h2>
+        <div className="grid sm:grid-cols-3 gap-5">
+          {[
+            {
+              name: 'Dawit M.',
+              service: 'iPhone Screen Replacement',
+              quote: 'Booked online, got my exact ETB estimate upfront, and picked up my phone the same afternoon.',
+            },
+            {
+              name: 'Hanna T.',
+              service: 'Certified Refurbished Purchase',
+              quote: 'Paid via Telebirr, uploaded the receipt, and received my phone with warranty documentation.',
+            },
+            {
+              name: 'Yonas K.',
+              service: 'Battery & Charging Port',
+              quote: 'The live ticket tracker showed every step from diagnosing to ready for pickup.',
+            },
+          ].map((t) => (
+            <Card key={t.name}>
+              <CardContent className="p-5 space-y-2.5">
+                <p className="text-sm text-muted-foreground leading-relaxed">&ldquo;{t.quote}&rdquo;</p>
+                <div className="pt-1">
+                  <p className="text-sm font-semibold">{t.name}</p>
+                  <p className="text-xs text-primary">{t.service}</p>
+                </div>
+              </CardContent>
+            </Card>
           ))}
         </div>
       </section>

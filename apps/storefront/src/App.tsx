@@ -14,6 +14,7 @@ import { RepairBookingWizardPage } from '@/pages/RepairBookingWizardPage';
 import { RepairTrackPage } from '@/pages/RepairTrackPage';
 import { LoginPage } from '@/pages/LoginPage';
 import { RegisterPage } from '@/pages/RegisterPage';
+import { ForgotPasswordPage } from '@/pages/ForgotPasswordPage';
 import { CustomerDashboardPage } from '@/pages/CustomerDashboardPage';
 import { Button } from '@/components/ui/button';
 
@@ -101,6 +102,7 @@ export function App() {
                   <Route path="/repairs/track" element={<RepairTrackPage />} />
                   <Route path="/login" element={<LoginPage />} />
                   <Route path="/register" element={<RegisterPage />} />
+                  <Route path="/forgot-password" element={<ForgotPasswordPage />} />
                   <Route path="/account" element={<CustomerDashboardPage />} />
                   <Route path="*" element={<NotFoundPage />} />
                 </Route>
